@@ -1,1 +1,224 @@
-<h1>test page</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Juj Cafe</title>
+
+<style>
+:root{
+  --bg1:#111827; --bg2:#0b1028; --bg3:#000;
+  --blue1:#2563eb; --blue2:#1d4ed8;
+  --card:#1f2937; --divider:#334155; --yellow:#facc15;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:system-ui;color:#e5e7eb;
+  background:linear-gradient(to bottom,var(--bg1),var(--bg2),var(--bg3));
+  min-height:100vh;
+}
+.nav{
+  position:sticky;top:0;z-index:10;
+  display:flex;gap:10px; padding:12px;
+  background:rgba(0,0,0,.35); backdrop-filter: blur(8px);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.tabbtn{
+  flex:1;border:none;cursor:pointer;
+  padding:12px 10px;border-radius:14px;
+  background:rgba(31,41,55,.85); color:#e5e7eb;
+  font-weight:800; transition:.2s;
+}
+.tabbtn:hover{transform:scale(1.02)}
+.tabbtn.active{
+  background:linear-gradient(135deg,var(--blue1),var(--blue2));
+  color:white;
+}
+.section{display:none; padding:18px 14px 110px;}
+.section.active{display:block;}
+
+h1{margin:8px 0 6px; font-size:34px; text-align:center}
+.sub{margin:0 0 14px; text-align:center; color:#cbd5e1}
+
+.grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px; padding:0 0 18px;
+}
+@media(min-width:768px){ .grid{grid-template-columns:repeat(4,1fr);} }
+
+.btn{
+  position:relative;background:rgba(31,41,55,.85);
+  border:1px solid rgba(255,255,255,.06);
+  color:white;padding:16px 8px;border-radius:14px;
+  cursor:pointer;transition:.2s;font-size:13px; min-height:64px;
+}
+.btn:hover{transform:scale(1.05)}
+.btn:active{transform:scale(.95)}
+.btn.selected{background:linear-gradient(135deg,var(--blue1),var(--blue2));}
+
+.badge{
+  position:absolute;top:-6px;right:-6px;
+  background:var(--yellow);color:#111827;font-weight:900;
+  padding:6px 10px;border-radius:999px; animation:bounce .3s;
+}
+@keyframes bounce{0%{transform:scale(1)}50%{transform:scale(1.4)}100%{transform:scale(1)}}
+
+.card{
+  margin:10px 0 0;background:rgba(31,41,55,.78);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:16px;padding:14px;
+}
+.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.reset{
+  background:linear-gradient(135deg,#ef4444,#b91c1c);
+  border:none;color:white;padding:8px 14px;border-radius:12px;
+  cursor:pointer;font-weight:900;
+}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--divider);}
+.controls{display:flex;align-items:center;gap:8px}
+.circle{
+  width:40px;height:40px;border-radius:999px;border:none;
+  font-size:20px;color:white;cursor:pointer;
+}
+.minus{background:#ef4444}
+.plus{background:#2563eb}
+
+.totalbar{
+  position:fixed;left:0;right:0;bottom:0;
+  background:linear-gradient(135deg,var(--blue1),var(--blue2));
+  padding:16px;display:flex;justify-content:space-between;
+  font-size:28px;font-weight:900;color:white;
+  border-top:1px solid rgba(255,255,255,.12);
+}
+</style>
+</head>
+
+<body>
+
+<div class="nav">
+  <button class="tabbtn active" id="homeBtn" onclick="showTab('home')">Home</button>
+  <button class="tabbtn" id="menuBtn" onclick="showTab('menu')">Menu</button>
+</div>
+
+<!-- HOME -->
+<div id="home" class="section active">
+  <h1>Juj Cafe</h1>
+  <p class="sub">Welcome! Tap Menu to see our items.</p>
+
+  <div class="card">
+    <h2 style="margin:0 0 6px">Home</h2>
+    <p style="margin:0;color:#cbd5e1">
+      This is a simple homepage. Later we can add tabs like Ramadan, Drinks, Contact, etc.
+    </p>
+  </div>
+</div>
+
+<!-- MENU (your current menu inside) -->
+<div id="menu" class="section">
+  <h1>Regal’s Khokha Menu</h1>
+  <p class="sub">Tap items to add to your order</p>
+
+  <div id="menuGrid" class="grid"></div>
+
+  <div class="card">
+    <div class="cardhead">
+      <h2 style="margin:0">Your Order</h2>
+      <button class="reset" onclick="resetAll()">Reset</button>
+    </div>
+    <div id="order"></div>
+  </div>
+</div>
+
+<div class="totalbar">
+  <div>Total:</div>
+  <div>£<span id="total">0.00</span></div>
+</div>
+
+<script>
+function showTab(tab){
+  document.getElementById("home").classList.remove("active");
+  document.getElementById("menu").classList.remove("active");
+  document.getElementById("homeBtn").classList.remove("active");
+  document.getElementById("menuBtn").classList.remove("active");
+
+  document.getElementById(tab).classList.add("active");
+  document.getElementById(tab+"Btn").classList.add("active");
+}
+
+const ITEMS=[
+["Veg Pakora",3.20],["Ch Pakora",3.70],["Egg Pakora",0.85],
+["Naan Pakora",1.50],["Samosa’s",1.50],["Pasties",1.70],
+["Alo Tikki",1.00],["Chapli Kebab",2.00],["Shami Kebab",1.50],
+["Kachori",2.90],["Masala Mirch",1.00],["Masala Chips",2.20],
+["Drum Stick (2)",2.40],["Masala Fish",8.50],["Lahori Fish",8.50],
+["Full Chicken",9.50],["Half Chicken",5.50],["Biryani",5.50],
+["Malai Boti",5.50],["Dahi Bhally",3.75],["Rooh Afza",4.50],
+["Lassi",7.00],["Seekh Kebab (1)",1.95],["Seekh Kebab (5)",8.50],
+["Seekh Kebab (12)",17.00],["Chaat",3.50],["Bahlley",3.50],["Wings",4.50]
+];
+
+const state={};
+const menuGrid=document.getElementById("menuGrid");
+const orderDiv=document.getElementById("order");
+const totalEl=document.getElementById("total");
+
+ITEMS.forEach(([name])=>{
+  const btn=document.createElement("button");
+  btn.className="btn";
+  btn.textContent=name;
+  btn.onclick=()=>addItem(name);
+  menuGrid.appendChild(btn);
+});
+
+function addItem(name){
+  state[name]=(state[name]||0)+1;
+  render();
+}
+function change(name,val){
+  state[name]+=val;
+  if(state[name]<=0) delete state[name];
+  render();
+}
+function resetAll(){
+  for(const k in state) delete state[k];
+  render();
+}
+function render(){
+  document.querySelectorAll("#menuGrid .btn").forEach(btn=>{
+    const name=btn.textContent;
+    const qty=state[name]||0;
+    btn.classList.toggle("selected",qty>0);
+    btn.querySelector(".badge")?.remove();
+    if(qty>0){
+      const b=document.createElement("span");
+      b.className="badge"; b.textContent=qty;
+      btn.appendChild(b);
+    }
+  });
+
+  orderDiv.innerHTML="";
+  let total=0;
+
+  for(const name in state){
+    const price=ITEMS.find(i=>i[0]===name)[1];
+    const qty=state[name];
+    const line=price*qty;
+    total+=line;
+
+    orderDiv.innerHTML += `
+      <div class="row">
+        <div>${name} × ${qty} = £${line.toFixed(2)}</div>
+        <div class="controls">
+          <button class="circle minus" onclick="change('${name}',-1)">−</button>
+          <button class="circle plus" onclick="change('${name}',1)">+</button>
+        </div>
+      </div>
+    `;
+  }
+  totalEl.textContent=total.toFixed(2);
+}
+render();
+</script>
+
+</body>
+</html>
